@@ -2,6 +2,7 @@ package LibraryManagementSystem;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
@@ -27,6 +28,17 @@ public class FileManager {
 		try (PrintWriter out = new PrintWriter(AUTHORS, StandardCharsets.UTF_8)) {
 			for (Author a : authors) {
 				out.println(a.toFileString());
+			}
+		}
+	}
+
+	// Saves every member. Member and PremiumMember each write their own line,
+	// starting with "Member" or "PremiumMember" so loadMembers knows which one to
+	// create.
+	public void saveMembers(List<Member> members) throws IOException {
+		try (PrintWriter out = new PrintWriter(MEMBERS, StandardCharsets.UTF_8)) {
+			for (Member m : members) {
+				out.println(m.toFileString());
 			}
 		}
 	}
@@ -68,10 +80,48 @@ public class FileManager {
 		try (Scanner read = new Scanner(file, StandardCharsets.UTF_8)) {
 			while (read.hasNextLine()) {
 				String line = read.nextLine();
-				String[] p = line.split("\\|",-1);
+				String[] p = line.split("\\|", -1);
 				authors.add(new Author(Integer.parseInt(p[0]), p[1], p[2]));
 			}
 		}
 		return authors;
+	}
+
+	// Reads members back.
+	// Member line: Member|id|name|phone|email|joinDate
+	// PremiumMember line:
+	// PremiumMember|id|name|phone|email|joinDate|subscriptionEnd
+	// The borrowing counters start at 0 here; loadBorrowings will rebuild them.
+	public List<Member> loadMembers() throws IOException {
+		List<Member> members = new ArrayList<>();
+
+		File file = new File(MEMBERS);
+		if (!file.exists()) {
+			return members;
+		}
+
+		try (Scanner read = new Scanner(file, StandardCharsets.UTF_8)) {
+			while (read.hasNextLine()) {
+				String line = read.nextLine();
+				if (line.trim().isEmpty()) {
+					continue; // skip blank lines
+				}
+				String[] p = line.split("\\|", -1);
+
+				int id = Integer.parseInt(p[1]);
+				String name = p[2];
+				String phone = p[3];
+				String email = p[4];
+				LocalDate joinDate = LocalDate.parse(p[5]);
+
+				if (p[0].equals("PremiumMember")) {
+					LocalDate subscriptionEnd = LocalDate.parse(p[6]);
+					members.add(new PremiumMember(id, name, phone, email, joinDate, subscriptionEnd));
+				} else {
+					members.add(new Member(id, name, phone, email, joinDate));
+				}
+			}
+		}
+		return members;
 	}
 }
