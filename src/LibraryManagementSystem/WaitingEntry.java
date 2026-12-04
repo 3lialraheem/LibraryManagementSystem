@@ -1,16 +1,17 @@
 package LibraryManagementSystem;
+
 import java.time.LocalDateTime;
+
 public class WaitingEntry implements Comparable<WaitingEntry> {
-	
+
 	private final Member member;
-	private final Book book; 
+	private final Book book;
 	private final LocalDateTime waitingDate; // date AND time, so two entries on the same day still have an order
 
 	public WaitingEntry(Member member, Book book) {
 		this(member, book, LocalDateTime.now());
 	}
 
-	
 	public WaitingEntry(Member member, Book book, LocalDateTime waitingDate) {
 		if (member == null) {
 			System.out.println("Member cannot be null.");
@@ -25,7 +26,6 @@ public class WaitingEntry implements Comparable<WaitingEntry> {
 		this.book = book;
 		this.waitingDate = waitingDate;
 	}
-
 
 	// the book on the waiting list
 	public Book getBook() {
@@ -81,7 +81,6 @@ public class WaitingEntry implements Comparable<WaitingEntry> {
 		return book.getIsbn() + "|" + member.getId() + "|" + waitingDate;
 	}
 
-	
 	@Override
 	public String toString() {
 		String type = (member.getPriority() == 1) ? "Premium" : "Regular";
@@ -89,6 +88,3 @@ public class WaitingEntry implements Comparable<WaitingEntry> {
 				+ waitingDate.toLocalDate();
 	}
 }
-
-
-	
