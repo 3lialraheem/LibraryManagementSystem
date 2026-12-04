@@ -59,4 +59,24 @@ public class BorrowRecord {
 	public double fine() {
 		return daysOverdue() * FINE_PER_DAY;
 	}
+	
+	public String toFileString() {
+		String returned;
+		if (returnDate != null) {
+			returned = returnDate.toString();
+		} else {
+			returned = "";
+		}
+		return borrower.getId() + "|" + borrowedBook.getIsbn() + "|" + borrowDate + "|" + dueDate + "|" + returned;
+	}
+
+	public String toString() {
+		String status;
+		if (returnDate != null) {
+			status = "returned " + returnDate;
+		} else {
+			status = "due " + dueDate;
+		}
+		return borrowedBook.getTitle() + " borrowed by " + borrower.getName() + " (" + status + ")";
+	}
 }

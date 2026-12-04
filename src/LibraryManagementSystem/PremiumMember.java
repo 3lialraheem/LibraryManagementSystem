@@ -38,4 +38,17 @@ public class PremiumMember extends Member{
 	public void renewSubscription(int months) {
         subscriptionEnd = subscriptionEnd.plusMonths(months);
     }
+	
+	@Override
+	public String toFileString() {
+		return "PremiumMember|" + getId() + "|" + getName() + "|" + getPhone() + "|" + getEmail() + "|" + getJoinDate()
+				+ "|" + subscriptionEnd;
+	}
+
+	@Override
+	public String toString() {
+	    return getName() + " (ID: " + getId() + ", Premium)" 
+	    		+ "\nPhone: " + getPhone() 
+	    		+ "\nEmail: " + getEmail();
+	}
 }

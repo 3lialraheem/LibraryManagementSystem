@@ -99,7 +99,22 @@ public class Book {
 	}
 
 	public String toFileString() {
-		int authorId = (author != null) ? author.getId() : -1;
+		int authorId;
+		if (author != null) {
+			authorId = author.getId();
+		} else {
+			authorId = -1;
+		}
 		return isbn + "|" + title + "|" + authorId + "|" + pages + "|" + year + "|" + availableCopies;
+	}
+
+	public String toString() {
+		String authorName;
+		if (author != null) {
+			authorName = author.getName();
+		} else {
+			authorName = "Unknown Author";
+		}
+		return title + " by " + authorName + " (ISBN: " + isbn + ", copies: " + availableCopies + ")";
 	}
 }

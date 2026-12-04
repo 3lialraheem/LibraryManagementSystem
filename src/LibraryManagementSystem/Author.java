@@ -34,6 +34,10 @@ public class Author extends Person {
 	}
 
 	public String toFileString() {
-		return getId() + "|" + getName() + "|" + nationality;
-	}
+        return getId() + "|" + getName() + "|" + nationality;
+    }
+    
+    public String toString() {
+    	 return getName() + " (" + nationality + ")";
+    }
 }

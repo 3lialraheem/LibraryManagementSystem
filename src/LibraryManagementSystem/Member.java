@@ -90,4 +90,13 @@ public class Member extends Person {
 		}
 	}
 	
+	public String toFileString() {
+		return "Member|" + getId() + "|" + getName() + "|" + getPhone() + "|" + getEmail() + "|" + getJoinDate();
+	}
+
+	public String toString() {
+		return getName() + " (ID: " + getId() + ")" 
+				+ "\nPhone: " + getPhone() 
+				+ "\nEmail: " + getEmail();
+	}
 }

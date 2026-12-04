@@ -83,8 +83,13 @@ public class WaitingEntry implements Comparable<WaitingEntry> {
 
 	@Override
 	public String toString() {
-		String type = (member.getPriority() == 1) ? "Premium" : "Regular";
-		return member.getName() + " (" + type + ") waiting for " + book.getTitle() + " since "
-				+ waitingDate.toLocalDate();
+	    String memberType;
+	    if (member.getPriority() == 1) {
+	    	memberType = "Premium";
+	    } else {
+	    	memberType = "Regular";
+	    }
+	    return member.getName() + " (" + memberType + ") waiting for " + book.getTitle() + " since "
+	            + waitingDate.toLocalDate();
 	}
 }
