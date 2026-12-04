@@ -23,6 +23,14 @@ public class FileManager {
 		}
 	}
 
+	public void saveAuthors(List<Author> authors) throws IOException {
+		try (PrintWriter out = new PrintWriter(AUTHORS, StandardCharsets.UTF_8)) {
+			for (Author a : authors) {
+				out.println(a.toFileString());
+			}
+		}
+	}
+
 	// Reads books back. Needs the list of authors to link each book to its author.
 	public List<Book> loadBooks(List<Author> authors) throws IOException {
 		List<Book> books = new ArrayList<>();
@@ -47,5 +55,23 @@ public class FileManager {
 			}
 		}
 		return books;
+	}
+
+	public List<Author> loadAuthors() throws IOException {
+		List<Author> authors = new ArrayList<>();
+
+		File file = new File(AUTHORS);
+		if (!file.exists()) {
+			return authors;
+		}
+
+		try (Scanner read = new Scanner(file, StandardCharsets.UTF_8)) {
+			while (read.hasNextLine()) {
+				String line = read.nextLine();
+				String[] p = line.split("\\|",-1);
+				authors.add(new Author(Integer.parseInt(p[0]), p[1], p[2]));
+			}
+		}
+		return authors;
 	}
 }
