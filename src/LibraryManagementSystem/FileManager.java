@@ -7,6 +7,13 @@ import java.util.List;
 
 public class FileManager {
 
+	private static final String BOOKS = "books.txt";
+	private static final String AUTHORS = "authors.txt";
+	private static final String MEMBERS = "members.txt";
+	private static final String BORROWINGS = "borrowings.txt";
+	private static final String WAITING = "waiting.txt";
+
+	
 	// Saves all books, using the format Book.toFileString() already creates
 	public void saveBooks(List<Book> books) throws IOException {
 		try (PrintWriter out = new PrintWriter(
@@ -41,11 +48,5 @@ public class FileManager {
 			}
 		}
 		return books;
-	} // Nayef's part saveBooks(List<Book> books):
-		// writes every book to books.txt using toFileString()
-		// loadBooks(List<Author> authors):
-		// reads books.txt and rebuilds each book, linking it to its author by ID
+	}
 }
-//  left :
-//saveMembers / loadMembers
-//saveRecords / loadRecords
