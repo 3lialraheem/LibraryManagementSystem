@@ -3,6 +3,7 @@ package LibraryManagementSystem;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
@@ -199,5 +200,72 @@ public class FileManager {
 			}
 		}
 		return borrowings;
+	}
+
+	// Saves every waiting entry. Each book has its own waiting list (PriorityQueue),
+	// so we go through every book, then through every entry in that book's queue.
+	// Line format (from WaitingEntry.toFileString()): isbn|memberId|waitingDate
+	public void saveWaiting(List<Book> books) throws IOException {
+		try (PrintWriter out = new PrintWriter(WAITING, StandardCharsets.UTF_8)) {
+			for (Book b : books) {
+				for (WaitingEntry w : b.getWaitingList()) {
+					out.println(w.toFileString());
+				}
+			}
+		}
+	}
+
+	// Reads the waiting list back and puts each entry into its book's PriorityQueue.
+	// Nothing is returned, because the entries are stored inside the books themselves.
+	// Needs the members and books that were already loaded, to link each entry to its objects.
+	public void loadWaiting(List<Member> members, List<Book> books) throws IOException {
+		File file = new File(WAITING);
+		if (!file.exists()) {
+			return;
+		}
+
+		try (Scanner read = new Scanner(file, StandardCharsets.UTF_8)) {
+			while (read.hasNextLine()) {
+				String line = read.nextLine();
+				if (line.trim().isEmpty()) {
+					continue; // skip blank lines
+				}
+				String[] p = line.split("\\|", -1);
+				String isbn = p[0];
+				int id = Integer.parseInt(p[1]);
+				// the date and time are saved exactly, so the waiting order is kept after a restart
+				LocalDateTime waitingDate = LocalDateTime.parse(p[2]);
+
+				// find the book with this ISBN
+				Book b = null;
+				for (Book book : books) {
+					if (book.getIsbn().equals(isbn)) {
+						b = book;
+						break;
+					}
+				}
+
+				// find the member with this ID
+				Member m = null;
+				for (Member mem : members) {
+					if (mem.getId() == id) {
+						m = mem;
+						break;
+					}
+				}
+
+				// skip the entry if its member or book no longer exists
+				if (m == null || b == null) {
+					continue;
+				}
+
+				WaitingEntry entry = new WaitingEntry(m, b, waitingDate);
+
+				// add it to the book's own queue, unless the same member is already waiting for it
+				if (!b.getWaitingList().contains(entry)) {
+					b.getWaitingList().add(entry);
+				}
+			}
+		}
 	}
 }
