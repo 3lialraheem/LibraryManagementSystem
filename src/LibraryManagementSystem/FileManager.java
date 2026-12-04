@@ -43,6 +43,13 @@ public class FileManager {
 		}
 	}
 
+	public void saveBorrowings(List<BorrowRecord> borrowings) throws IOException {
+		try (PrintWriter out = new PrintWriter(BORROWINGS, StandardCharsets.UTF_8)) {
+			for (BorrowRecord b : borrowings)
+				out.println(b.toFileString());
+		}
+	}
+
 	// Reads books back. Needs the list of authors to link each book to its author.
 	public List<Book> loadBooks(List<Author> authors) throws IOException {
 		List<Book> books = new ArrayList<>();
@@ -123,5 +130,74 @@ public class FileManager {
 			}
 		}
 		return members;
+	}
+
+	// Reads borrow records back.
+	// Line format (from BorrowRecord.toFileString()):
+	// memberId|isbn|borrowDate|dueDate|returnDate
+	// returnDate is empty if the book has not been returned yet.
+	// Needs the members and books that were already loaded, to link each record to
+	// its objects.
+	// Returns every record; loadAll puts records with no return date in
+	// borrowingList
+	// and pushes returned ones onto the borrowHistory stack.
+	public List<BorrowRecord> loadBorrowings(List<Member> members, List<Book> books) throws IOException {
+		List<BorrowRecord> borrowings = new ArrayList<>();
+
+		File file = new File(BORROWINGS);
+		if (!file.exists()) {
+			return borrowings;
+		}
+
+		try (Scanner read = new Scanner(file, StandardCharsets.UTF_8)) {
+			while (read.hasNextLine()) {
+				String line = read.nextLine();
+				if (line.trim().isEmpty()) {
+					continue; // skip blank lines
+				}
+				String[] p = line.split("\\|", -1);
+				int id = Integer.parseInt(p[0]);
+				String isbn = p[1];
+				LocalDate borrowDate = LocalDate.parse(p[2]);
+				LocalDate dueDate = LocalDate.parse(p[3]);
+
+				// find the member with this ID
+				Member m = null;
+				for (Member mem : members) {
+					if (mem.getId() == id) {
+						m = mem;
+						break;
+					}
+				}
+
+				// find the book with this ISBN
+				Book b = null;
+				for (Book book : books) {
+					if (book.getIsbn().equals(isbn)) {
+						b = book;
+						break;
+					}
+				}
+
+				// skip the record if its member or book no longer exists (for example, it was deleted)
+				if (m == null || b == null) {
+					continue;
+				}
+
+				BorrowRecord record = new BorrowRecord(b, m, borrowDate, dueDate);
+
+				// rebuild the member's counters, since members.txt does not store them
+				m.addBorrow();
+
+				// an empty last field means the book is still borrowed
+				if (!p[4].isEmpty()) {
+					record.setReturnDate(LocalDate.parse(p[4]));
+					m.addReturn();
+				}
+
+				borrowings.add(record);
+			}
+		}
+		return borrowings;
 	}
 }
