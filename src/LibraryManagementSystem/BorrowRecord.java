@@ -44,7 +44,12 @@ public class BorrowRecord {
 	}
 
 	public boolean isOverdue() {
-		LocalDate referenceDate = (returnDate != null) ? returnDate : LocalDate.now();
+		LocalDate referenceDate;
+		if (returnDate != null) {
+			referenceDate = returnDate;
+		} else {
+			referenceDate = LocalDate.now();
+		}
 		return referenceDate.isAfter(dueDate);
 	}
 
@@ -52,14 +57,19 @@ public class BorrowRecord {
 		if (!isOverdue()) {
 			return 0;
 		}
-		LocalDate referenceDate = (returnDate != null) ? returnDate : LocalDate.now();
+		LocalDate referenceDate;
+		if (returnDate != null) {
+			referenceDate = returnDate;
+		} else {
+			referenceDate = LocalDate.now();
+		}
 		return (int) ChronoUnit.DAYS.between(dueDate, referenceDate);
 	}
 
 	public double fine() {
 		return daysOverdue() * FINE_PER_DAY;
 	}
-	
+
 	public String toFileString() {
 		String returned;
 		if (returnDate != null) {
