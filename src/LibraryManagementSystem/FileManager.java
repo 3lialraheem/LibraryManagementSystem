@@ -51,6 +51,29 @@ public class FileManager {
 		}
 	}
 
+	// Saves every waiting entry. Each book has its own waiting list
+	// (PriorityQueue),
+	// so we go through every book, then through every entry in that book's queue.
+	// Line format (from WaitingEntry.toFileString()): isbn|memberId|waitingDate
+	public void saveWaiting(List<Book> books) throws IOException {
+		try (PrintWriter out = new PrintWriter(WAITING, StandardCharsets.UTF_8)) {
+			for (Book b : books) {
+				for (WaitingEntry w : b.getWaitingList()) {
+					out.println(w.toFileString());
+				}
+			}
+		}
+	}
+	
+	public void saveAll(LibraryApp app) throws IOException {
+		saveBooks(app.getLibraryBooks());
+		saveAuthors(app.getAuthors());
+		saveMembers(app.getLibraryMembers());
+		saveBorrowings(app.getBorrowingList());
+		
+		
+	}
+
 	// Reads books back. Needs the list of authors to link each book to its author.
 	public List<Book> loadBooks(List<Author> authors) throws IOException {
 		List<Book> books = new ArrayList<>();
@@ -180,7 +203,8 @@ public class FileManager {
 					}
 				}
 
-				// skip the record if its member or book no longer exists (for example, it was deleted)
+				// skip the record if its member or book no longer exists (for example, it was
+				// deleted)
 				if (m == null || b == null) {
 					continue;
 				}
@@ -202,22 +226,12 @@ public class FileManager {
 		return borrowings;
 	}
 
-	// Saves every waiting entry. Each book has its own waiting list (PriorityQueue),
-	// so we go through every book, then through every entry in that book's queue.
-	// Line format (from WaitingEntry.toFileString()): isbn|memberId|waitingDate
-	public void saveWaiting(List<Book> books) throws IOException {
-		try (PrintWriter out = new PrintWriter(WAITING, StandardCharsets.UTF_8)) {
-			for (Book b : books) {
-				for (WaitingEntry w : b.getWaitingList()) {
-					out.println(w.toFileString());
-				}
-			}
-		}
-	}
-
-	// Reads the waiting list back and puts each entry into its book's PriorityQueue.
-	// Nothing is returned, because the entries are stored inside the books themselves.
-	// Needs the members and books that were already loaded, to link each entry to its objects.
+	// Reads the waiting list back and puts each entry into its book's
+	// PriorityQueue.
+	// Nothing is returned, because the entries are stored inside the books
+	// themselves.
+	// Needs the members and books that were already loaded, to link each entry to
+	// its objects.
 	public void loadWaiting(List<Member> members, List<Book> books) throws IOException {
 		File file = new File(WAITING);
 		if (!file.exists()) {
