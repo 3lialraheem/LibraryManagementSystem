@@ -13,13 +13,13 @@ public class Book {
 
 	public Book(String isbn, String title, Author author, int pages, int year, int availableCopies) {
 		if (isbn == null || isbn.isBlank()) {
-			throw new IllegalArgumentException("ISBN cannot be empty.");
+			System.out.println("ISBN cannot be empty.");
 		}
 		if (pages < 1) {
-			throw new IllegalArgumentException("Pages must be at least 1.");
+			System.out.println("Pages must be at least 1.");
 		}
 		if (availableCopies < 0) {
-			throw new IllegalArgumentException("Available copies cannot be negative.");
+			System.out.println("Available copies cannot be negative.");
 		}
 		this.isbn = isbn.trim();
 		this.title = title;
@@ -68,10 +68,11 @@ public class Book {
 	}
 
 	public void updatePages(int pages) {
-		if (pages < 1) {
-			throw new IllegalArgumentException("Pages must be at least 1.");
-		}
-		this.pages = pages;
+	    if (pages < 1) {
+	        System.out.println("Pages must be at least 1.");
+	    } else {
+	        this.pages = pages;
+	    }
 	}
 
 	public void updateYear(int year) {
@@ -90,12 +91,15 @@ public class Book {
 	}
 
 	public void decreaseCopies() {
-		if (availableCopies <= 0) {
-			throw new IllegalStateException("No available copies left to decrease for ISBN: " + isbn);
+		if (availableCopies > 0) {
+			availableCopies--;
+		} else {
+			System.out.println("No copies left for ISBN: " + isbn);
 		}
 	}
 
 	public void increaseCopies() {
+		availableCopies++;
 	}
 
 	public String toFileString() {
