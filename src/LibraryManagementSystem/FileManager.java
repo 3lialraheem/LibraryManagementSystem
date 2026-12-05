@@ -100,7 +100,8 @@ public class FileManager {
 
 	// ===================== LOADING =====================
 
-	// Loads all the library data from the five files (used when the program starts).
+	// Loads all the library data from the five files (used when the program
+	// starts).
 	// The order is important: books need their authors,
 	// and borrowings and waiting lists need the members and books.
 	public void loadAll(LibraryApp app) throws IOException {
@@ -180,8 +181,9 @@ public class FileManager {
 	}
 
 	// Reads members.txt and returns the list of members.
-	// Member line:        Member|id|name|phone|email|joinDate
-	// PremiumMember line: PremiumMember|id|name|phone|email|joinDate|subscriptionEnd
+	// Member line: Member|id|name|phone|email|joinDate
+	// PremiumMember line:
+	// PremiumMember|id|name|phone|email|joinDate|subscriptionEnd
 	// The borrowing counters start at 0 here; loadBorrowings fills them in later.
 	public List<Member> loadMembers() throws IOException {
 		List<Member> members = new ArrayList<>();
@@ -283,7 +285,8 @@ public class FileManager {
 		return borrowings;
 	}
 
-	// Reads waiting.txt and puts each person back in the waiting list of their book.
+	// Reads waiting.txt and puts each person back in the waiting list of their
+	// book.
 	// Line: isbn|memberId|waitingDate
 	// It returns nothing, because the waiting lists are kept inside the books.
 	public void loadWaiting(List<Member> members, List<Book> books) throws IOException {
