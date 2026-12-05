@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Scanner;
 
@@ -65,13 +66,56 @@ public class FileManager {
 		}
 	}
 	
+	// Saves everything in the app to the five text files.
+	// Each file is written on its own, so the order does not matter here.
 	public void saveAll(LibraryApp app) throws IOException {
-		saveBooks(app.getLibraryBooks());
 		saveAuthors(app.getAuthors());
+		saveBooks(app.getLibraryBooks());
 		saveMembers(app.getLibraryMembers());
-		saveBorrowings(app.getBorrowingList());
-		
-		
+
+		// Active loans and returned loans are kept in two different structures,
+		// but they go into one file, so we combine them into one list first.
+		List<BorrowRecord> allBorrowings = new ArrayList<>();
+		allBorrowings.addAll(app.getBorrowingList());
+
+		// Looping over a stack goes from the top (newest) down. We save the history
+		// oldest first instead, so that loadAll can push the records back in file
+		// order and the newest one ends up on top again.
+		Iterator<BorrowRecord> it = app.getBorrowHistory().descendingIterator();
+		while (it.hasNext()) {
+			allBorrowings.add(it.next());
+		}
+		saveBorrowings(allBorrowings);
+
+		// the waiting entries live inside each book's own queue
+		saveWaiting(app.getLibraryBooks());
+	}
+
+	// Loads everything from the five text files into the app.
+	// The order matters: each step needs the objects loaded before it
+	// (books need authors, borrowings and waiting entries need members and books).
+	public void loadAll(LibraryApp app) throws IOException {
+		// start from empty lists, so loading twice never creates duplicates
+		app.getAuthors().clear();
+		app.getLibraryBooks().clear();
+		app.getLibraryMembers().clear();
+		app.getBorrowingList().clear();
+		app.getBorrowHistory().clear();
+
+		app.getAuthors().addAll(loadAuthors());
+		app.getLibraryBooks().addAll(loadBooks(app.getAuthors()));
+		app.getLibraryMembers().addAll(loadMembers());
+
+		// split the records again: not returned -> active list, returned -> history stack
+		for (BorrowRecord r : loadBorrowings(app.getLibraryMembers(), app.getLibraryBooks())) {
+			if (r.getReturnDate() == null) {
+				app.getBorrowingList().add(r);
+			} else {
+				app.getBorrowHistory().push(r);
+			}
+		}
+
+		loadWaiting(app.getLibraryMembers(), app.getLibraryBooks());
 	}
 
 	// Reads books back. Needs the list of authors to link each book to its author.

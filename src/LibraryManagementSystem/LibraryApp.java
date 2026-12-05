@@ -1,5 +1,6 @@
 package LibraryManagementSystem;
 
+import java.io.IOException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Scanner;
@@ -17,8 +18,19 @@ public class LibraryApp {
 	// One Scanner shared by every method that reads input
 	private Scanner scan = new Scanner(System.in);
 
+	// Reads and writes all the data to the text files
+	private FileManager fileManager = new FileManager();
+
 	public static void main(String[] args) {
 		LibraryApp app = new LibraryApp(); // create the object that holds all the lists
+
+		// load the saved data before showing the menu
+		try {
+			app.fileManager.loadAll(app);
+		} catch (IOException e) {
+			System.out.println("Error: could not load the saved data. " + e.getMessage());
+		}
+
 		app.menu();
 	}
 
@@ -99,8 +111,13 @@ public class LibraryApp {
 	}
 
 	public void quit() {
-		// TODO: save all data here once FileManager is written, e.g.
-		// FileManager.saveAll(this);
+		// save everything to the text files before closing
+		try {
+			fileManager.saveAll(this);
+			System.out.println("All data saved.");
+		} catch (IOException e) {
+			System.out.println("Error: could not save the data. " + e.getMessage());
+		}
 		System.out.println("Goodbye!");
 	}
 
