@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Scanner;
+import java.util.*;
 
 public class LibraryApp {
 
@@ -141,8 +142,108 @@ public class LibraryApp {
 		return borrowHistory;
 	}
 	
-	// comment 
-	// branch comment
-	// my edits
-	//Ali J edit
+	
+	
+	
+	
+	// Report methods - Ali Ali
+	
+	// view borrowings that are overdue
+	public void overdueReport() {
+	    boolean found = false;
+	    
+	    for (BorrowRecord r : borrowingList) {
+	        if (r.isOverdue()) {
+	            System.out.println(r + " - " + r.daysOverdue() + " days late, fine: " + r.fine());
+	            found = true;
+	        }
+	    }
+	    if (!found) {
+	        System.out.println("No overdue books.");
+	    }
+	}
+	
+	// view all waiting entries
+	public void waitingListReport() {
+	    boolean found = false;
+	    
+	    for (Book b : libraryBooks) {
+	        
+	    	// a PriorityQueue does not print in order, so copy it and sort the copy
+	        ArrayList<WaitingEntry> line = new ArrayList<>(b.getWaitingList());
+	        Collections.sort(line);
+	        
+	        for (WaitingEntry e : line) {
+	            System.out.println(e);
+	            found = true;
+	        }
+	    }
+	    
+	    if (!found) {
+	        System.out.println("The waiting list is empty.");
+	    }
+	}
+	
+	// View waiting entries for a specific book
+	public void waitingListForBook(String isbn) {
+	   
+		Book found = null;
+	    
+	    for (Book b : libraryBooks) {
+	        if (b.getIsbn().equals(isbn)) {
+	            found = b;
+	            break;
+	        }
+	    }
+
+	    if (found == null) {
+	        System.out.println("No book found with ISBN: " + isbn);
+	    } 
+	    else {
+	        System.out.println("===== Waiting list for " + found.getTitle() + " =====");
+	        ArrayList<WaitingEntry> line = new ArrayList<>(found.getWaitingList());
+	        Collections.sort(line);
+	        if (line.isEmpty()) {
+	            System.out.println("Nobody is waiting for this book.");
+	        } 
+	        else {
+	            for (WaitingEntry e : line) {
+	                System.out.println(e);
+	            }
+	        }
+	    }
+	}
+
+	// currently borrowed books
+	public void borrowingsReport() {
+	    
+		if (borrowingList.isEmpty()) {
+	        System.out.println("No books are currently borrowed.");
+	    } else {
+	        for (BorrowRecord r : borrowingList) {
+	            System.out.println(r);
+	        }
+	    }
+	}
+
+	// view the borrowing history of a member (current and past)
+	public List<BorrowRecord> viewMemberHistory(int memberId) {
+	    List<BorrowRecord> history = new ArrayList<>();
+	    
+	    // current borrowings first
+	    for (BorrowRecord r : borrowingList) {
+	        if (r.getBorrower().getId() == memberId) {
+	            history.add(r);
+	        }
+	    }
+	    
+	    // then returned books, most recent first
+	    for (BorrowRecord r : borrowHistory) {
+	        if (r.getBorrower().getId() == memberId) {
+	            history.add(r);
+	        }
+		}
+	    
+		return history;
+	}
 }
