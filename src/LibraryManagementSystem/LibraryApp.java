@@ -71,11 +71,11 @@ public class LibraryApp {
 				System.out.println("Borrow and return: coming soon.");
 				break;
 
-			case 5:
-				System.out.println("Reports: coming soon.");
+			case 5: // Reports
+				reportsMenu();
 				break;
 
-			case 6:
+			case 6: // Help
 				quit();
 				break;
 
@@ -146,7 +146,69 @@ public class LibraryApp {
 	
 	
 	
-	// Report methods - Ali Ali
+	// Report methods and menu - Ali Ali
+	
+	public void reportsMenu() {
+	    int choice;
+	    
+	    do {
+	        
+	    	System.out.println();
+	        System.out.println("===== Reports =====");
+	        System.out.println("[1] Overdue books");
+	        System.out.println("[2] Waiting list (all books)");
+	        System.out.println("[3] Waiting list for one book");
+	        System.out.println("[4] Currently borrowed books");
+	        System.out.println("[5] Member borrowing history");
+	        System.out.println("[6] Back to main menu");
+
+	        choice = readInt("Enter your choice: ");
+
+	        if (choice == 1) {
+	            System.out.println();
+	            System.out.println("===== Overdue Books =====");
+	            overdueReport();
+	        }
+	        
+	        else if (choice == 2) {
+	            System.out.println();
+	            System.out.println("===== Waiting List (All Books) =====");
+	            waitingListReport();
+	        } 
+	       
+	        else if (choice == 3) {
+	            System.out.print("Enter the ISBN: ");
+	            String isbn = scan.nextLine().trim();
+	            waitingListForBook(isbn);
+	        } 
+	        
+	        else if (choice == 4) {
+	            System.out.println();
+	            System.out.println("===== Currently Borrowed Books =====");
+	            borrowingsReport();
+	        } 
+	        
+	        else if (choice == 5) {
+	            int memberId = readInt("Enter the member ID: ");
+	            System.out.println();
+	            System.out.println("===== Borrowing History (Member " + memberId + ") =====");
+	            List<BorrowRecord> history = viewMemberHistory(memberId);
+	            if (history.isEmpty()) {
+	                System.out.println("No borrowing history for this member.");
+	            } else {
+	                for (BorrowRecord r : history) {
+	                    System.out.println(r);
+	                }
+	            }
+	        } 
+	        
+	        else if (choice != 6) {
+	            System.out.println("Invalid choice. Please enter a number from 1 to 6.");
+	        }
+
+	    } while (choice != 6);
+	}
+	
 	
 	// view borrowings that are overdue
 	public void overdueReport() {
