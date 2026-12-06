@@ -148,6 +148,7 @@ public class LibraryApp {
 	
 	// Report methods and menu - Ali Ali
 	
+	// report menu (calls the other report methods)
 	public void reportsMenu() {
 	    int choice;
 	    
