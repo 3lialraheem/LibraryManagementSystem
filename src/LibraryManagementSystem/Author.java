@@ -32,7 +32,11 @@ public class Author extends Person {
 			authorBooks.add(book);
 		}
 	}
-
+	
+	public void removeBook(Book book) {
+    	authorBooks.remove(book);
+    }
+	
 	public String toFileString() {
         return getId() + "|" + getName() + "|" + nationality;
     }
