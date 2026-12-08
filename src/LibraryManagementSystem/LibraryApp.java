@@ -70,14 +70,14 @@ public class LibraryApp {
 				break;
 
 			case 4:
-				System.out.println("Borrow and return: coming soon.");
+				borrowMenu();
 				break;
 
-			case 5: // Reports
+			case 5:
 				reportsMenu();
 				break;
 
-			case 6: // Help
+			case 6: 
 				quit();
 				break;
 
