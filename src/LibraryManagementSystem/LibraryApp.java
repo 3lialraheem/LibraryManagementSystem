@@ -1,9 +1,6 @@
 package LibraryManagementSystem;
 
 import java.io.IOException;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Scanner;
 import java.util.*;
 import java.time.LocalDate;
 
@@ -22,7 +19,6 @@ public class LibraryApp {
 	// Reads and writes all the data to the text files
 	private FileManager fileManager = new FileManager();
 
-	
 	public static void main(String[] args) {
 		LibraryApp app = new LibraryApp(); // create the object that holds all the lists
 
@@ -62,7 +58,7 @@ public class LibraryApp {
 				break;
 
 			case 2:
-				System.out.println("Data management: coming soon.");
+				dataMenu();
 				break;
 
 			case 3:
@@ -77,7 +73,7 @@ public class LibraryApp {
 				reportsMenu();
 				break;
 
-			case 6: 
+			case 6:
 				quit();
 				break;
 
@@ -112,7 +108,6 @@ public class LibraryApp {
 		System.out.println("Goodbye!");
 	}
 
-	
 	public ArrayList<Book> getLibraryBooks() {
 		return libraryBooks;
 	}
@@ -146,104 +141,342 @@ public class LibraryApp {
 			}
 		}
 	}
+
 	// Reads one line of text and removes the spaces at the end
 	private String readLine(String prompt) {
 		System.out.print(prompt);
 		return scan.nextLine().trim();
 	}
 
-	
+	// The next free author ID is one more than the biggest ID in use
+	private int nextAuthorId() {
+		int max = 0;
+		for (Author a : authors) {
+			if (a.getId() > max) {
+				max = a.getId();
+			}
+		}
+		return max + 1;
+	}
+
+	// The next free member ID is one more than the biggest ID in use
+	private int nextMemberId() {
+		int max = 0;
+		for (Member m : libraryMembers) {
+			if (m.getId() > max) {
+				max = m.getId();
+			}
+		}
+		return max + 1;
+	}
+
+	// Prints the list of authors so the user can see their IDs
+	private void showAuthors() {
+		if (authors.isEmpty()) {
+			System.out.println("There are no authors yet.");
+			return;
+		}
+		System.out.println("Authors:");
+		for (Author a : authors) {
+			System.out.println(a.getId() + " - " + a);
+		}
+	}
+
+	// True if this book is currently out with a member
+	private boolean isBookBorrowed(Book book) {
+		for (BorrowRecord r : borrowingList) {
+			if (r.getBorrowedBook() == book) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	// ===================== DATA MANAGEMENT =====================
-	
-	public class Library {
-	    private List<Book> books = new ArrayList<>();
-	    private List<Author> authors = new ArrayList<>();
-	    private List<Member> members = new ArrayList<>();
 
-	    // Find one book by its ISBN, and returns null if not found
-	    private Book findBook(String isbn) {
-	        for (Book b : books) {
-	            if (b.getIsbn().equals(isbn)) {
-	                return b;
-	            }
-	        }
-	        return null;
-	    }
+	// MENU
+	public void dataMenu() {
 
-	    // Finds one member by their ID and returns null if not found
-	    private Member findMember(int id) {
-	        for (Member m : members) {
-	            if (m.getId() == id) {
-	                return m;
-	            }
-	        }
-	        return null;
-	    }
+		int choice;
 
-	    // Adds new book to the list
-	    public void addBook(Book book) {
-	        books.add(book);
-	    }
+		do {
 
-	    // Change book's title, pages, and year, returns false if ISBN isn't found
-	    public boolean editBook(String isbn, String title, int pages, int year) {
-	        Book book = findBook(isbn);
-	        if (book == null) {
-	            return false;
-	        }
-	        book.updateTitle(title);
-	        book.updatePages(pages);
-	        book.updateYear(year);
-	        return true;
-	    }
+			System.out.println();
+			System.out.println("===== Data Management =====");
+			System.out.println("[1] Add book");
+			System.out.println("[2] Edit book");
+			System.out.println("[3] Delete book");
+			System.out.println("[4] Add author");
+			System.out.println("[5] Add member");
+			System.out.println("[6] Edit member");
+			System.out.println("[7] Delete member");
+			System.out.println("[8] Back to main menu");
 
-	    // Removes a book, returns false if ISBN isn't found
-	    public boolean deleteBook(String isbn) {
-	        Book book = findBook(isbn);
-	        if (book == null) {
-	            return false;
-	        }
-	        books.remove(book);
-	        return true;
-	    }
+			choice = readInt("Enter your choice: ");
 
-	    // Adds a new author to the list
-	    public void addAuthor(Author author) {
-	        authors.add(author);
-	    }
+			switch (choice) {
 
-	    // Adds a new member to the list
-	    public void addMember(Member member) {
-	        members.add(member);
-	    }
+			case 1:
+				addBook();
+				break;
 
-	    // Changes a member's phone and email and returns false if the ID isn't found
-	    public boolean editMember(int id, String phone, String email) {
-	        Member member = findMember(id);
-	        if (member == null) {
-	            return false;
-	        }
-	        member.updatePhone(phone);
-	        member.updateEmail(email);
-	        return true;
-	    }
+			case 2:
+				editBook();
+				break;
 
-	    // condition removes member only if there are no books being borrowed
-	    public boolean deleteMember(int id) {
-	        Member member = findMember(id);
-	        if (member == null || member.getActiveBorrowings() > 0) {
-	            return false;
-	        }
-	        members.remove(member);
-	        return true;
-	    }
+			case 3:
+				deleteBook();
+				break;
+
+			case 4:
+				addAuthor();
+				break;
+
+			case 5:
+				addMember();
+				break;
+
+			case 6:
+				editMember();
+				break;
+
+			case 7:
+				deleteMember();
+				break;
+
+			case 8:
+				break;
+
+			default:
+				System.out.println("Invalid choice. Please enter a number from 1 to 8.");
+			}
+
+		} while (choice != 8);
 	}
 	
 	
-	
-	
-	// ===================== SEARCH- =====================
-	
+	public void addBook() {
+		String isbn = readLine("ISBN: ");
+		if (isbn.isEmpty()) {
+			System.out.println("The ISBN cannot be empty. Book not added.");
+			return;
+		}
+		if (findBook(isbn) != null) {
+			System.out.println("A book with this ISBN already exists. Book not added.");
+			return;
+		}
+
+		String title = readLine("Title: ");
+		if (title.isEmpty()) {
+			System.out.println("The title cannot be empty. Book not added.");
+			return;
+		}
+
+		showAuthors();
+		int authorId = readInt("Author ID: ");
+		Author author = findAuthor(authorId);
+		if (author == null) {
+			System.out.println("No author with ID " + authorId + ". Add the author first. Book not added.");
+			return;
+		}
+
+		int pages = readInt("Number of pages: ");
+		if (pages < 1) {
+			System.out.println("Pages must be at least 1. Book not added.");
+			return;
+		}
+
+		int year = readInt("Year published: ");
+
+		int copies = readInt("Number of copies: ");
+		if (copies < 0) {
+			System.out.println("The number of copies cannot be negative. Book not added.");
+			return;
+		}
+
+		Book book = new Book(isbn, title, author, pages, year, copies);
+		libraryBooks.add(book);
+		System.out.println("Book added: " + book);
+	}
+
+	// Changes the title, pages, year or author of one book
+	public void editBook() {
+		String isbn = readLine("ISBN of the book to edit: ");
+		Book book = findBook(isbn);
+		if (book == null) {
+			System.out.println("No book found with ISBN: " + isbn);
+			return;
+		}
+
+		System.out.println("Editing: " + book);
+		System.out.println("[1] Title");
+		System.out.println("[2] Pages");
+		System.out.println("[3] Year");
+		System.out.println("[4] Author");
+		int choice = readInt("Enter your choice: ");
+
+		if (choice == 1) {
+			book.updateTitle(readLine("New title: "));
+		} else if (choice == 2) {
+			book.updatePages(readInt("New number of pages: "));
+		} else if (choice == 3) {
+			book.updateYear(readInt("New year: "));
+		} else if (choice == 4) {
+			showAuthors();
+			int authorId = readInt("New author ID: ");
+			Author author = findAuthor(authorId);
+			if (author == null) {
+				System.out.println("No author with ID " + authorId + ". Author not changed.");
+				return;
+			}
+			Author oldAuthor = book.getAuthor();
+			if (oldAuthor != null) {
+				oldAuthor.removeBook(book);
+			}
+			book.setAuthor(author);
+		} else {
+			System.out.println("Invalid choice. Book not changed.");
+			return;
+		}
+
+		System.out.println("Book updated: " + book);
+	}
+
+	// Removes a book. Not allowed while it is borrowed or people are waiting for
+	// it.
+	public void deleteBook() {
+		String isbn = readLine("ISBN of the book to delete: ");
+		Book book = findBook(isbn);
+		if (book == null) {
+			System.out.println("No book found with ISBN: " + isbn);
+			return;
+		}
+
+		if (isBookBorrowed(book)) {
+			System.out.println("This book is currently borrowed, so it cannot be deleted.");
+			return;
+		}
+		if (!book.getWaitingList().isEmpty()) {
+			System.out.println("Members are waiting for this book, so it cannot be deleted.");
+			return;
+		}
+
+		Author author = book.getAuthor();
+		if (author != null) {
+			author.removeBook(book);
+		}
+		libraryBooks.remove(book);
+		System.out.println("Book deleted: " + book.getTitle());
+	}
+
+	public void addAuthor() {
+		String name = readLine("Author name: ");
+		if (name.isEmpty()) {
+			System.out.println("The name cannot be empty. Author not added.");
+			return;
+		}
+		String nationality = readLine("Nationality: ");
+
+		int id = nextAuthorId();
+		Author author = new Author(id, name, nationality);
+		authors.add(author);
+		System.out.println("Author added with ID " + id + ": " + author);
+	}
+
+	public void addMember() {
+		String name = readLine("Member name: ");
+		if (name.isEmpty()) {
+			System.out.println("The name cannot be empty. Member not added.");
+			return;
+		}
+		String phone = readLine("Phone: ");
+		String email = readLine("Email: ");
+
+		System.out.println("[1] Regular");
+		System.out.println("[2] Premium");
+		int type = readInt("Enter the membership type: ");
+
+		LocalDate today = LocalDate.now();
+		int id = nextMemberId();
+
+		if (type == 1) {
+			Member member = new Member(id, name, phone, email, today);
+			libraryMembers.add(member);
+			System.out.println("Member added with ID " + id + ": " + member.getName());
+		}
+
+		else if (type == 2) {
+			int months = readInt("Subscription length in months: ");
+			if (months < 1) {
+				System.out.println("The subscription must be at least 1 month. Member not added.");
+				return;
+			}
+			LocalDate subscriptionEnd = today.plusMonths(months);
+			PremiumMember member = new PremiumMember(id, name, phone, email, today, subscriptionEnd);
+			libraryMembers.add(member);
+			System.out.println("Premium member added with ID " + id + ": " + member.getName());
+		}
+
+		else {
+			System.out.println("Invalid membership type. Member not added.");
+		}
+	}
+
+	// Changes the phone or email of one member
+	public void editMember() {
+		int id = readInt("Member ID to edit: ");
+		Member member = findMember(id);
+		if (member == null) {
+			System.out.println("No member found with ID " + id);
+			return;
+		}
+
+		System.out.println("[1] Phone");
+		System.out.println("[2] Email");
+		int choice = readInt("Enter your choice: ");
+
+		if (choice == 1) {
+			member.updatePhone(readLine("New phone: "));
+		} else if (choice == 2) {
+			member.updateEmail(readLine("New email: "));
+		} else {
+			System.out.println("Invalid choice. Member not changed.");
+			return;
+		}
+
+		System.out.println("Member updated: " + member.getName());
+	}
+
+	// Removes a member. Not allowed while they still have books out.
+	// Their places on any waiting list are removed too.
+	public void deleteMember() {
+		int id = readInt("Member ID to delete: ");
+		Member member = findMember(id);
+		if (member == null) {
+			System.out.println("No member found with ID " + id);
+			return;
+		}
+
+		if (member.getActiveBorrowings() > 0) {
+			System.out.println("This member still has books borrowed, so they cannot be deleted.");
+			return;
+		}
+
+		for (Book b : libraryBooks) {
+			Iterator<WaitingEntry> it = b.getWaitingList().iterator();
+			while (it.hasNext()) {
+				if (it.next().getMember() == member) {
+					it.remove();
+				}
+			}
+		}
+
+		libraryMembers.remove(member);
+		System.out.println("Member deleted: " + member.getName());
+	}
+
+	// ===================== SEARCH =====================
+
 	// MENU
 	public void searchMenu() {
 		int choice;
@@ -354,8 +587,7 @@ public class LibraryApp {
 			System.out.println("No members found.");
 		}
 	}
-	
-	
+
 	// ===================== BORROW AND RETURN =====================
 
 	// MENU
@@ -383,8 +615,7 @@ public class LibraryApp {
 				// if no copy was free, offer to join the waiting list (idea from Ahmed Quadir)
 				Member member = findMember(memberId);
 				Book book = findBook(isbn);
-				if (!lent && member != null && book != null
-						&& !book.isAvailable() && member.canBorrow()
+				if (!lent && member != null && book != null && !book.isAvailable() && member.canBorrow()
 						&& findActiveRecord(member, book) == null) {
 					System.out.print("Join the waiting list for this book? (y/n): ");
 					if (scan.nextLine().trim().equalsIgnoreCase("y")) {
@@ -465,7 +696,8 @@ public class LibraryApp {
 		System.out.println(member.getName() + " borrowed \"" + book.getTitle() + "\". Due date: " + dueDate);
 	}
 
-	// Returns a book, records the return date, and gives the book to the next waiting member
+	// Returns a book, records the return date, and gives the book to the next
+	// waiting member
 	public void returnBook(int memberId, String isbn) {
 		BorrowRecord found = null;
 		for (BorrowRecord r : borrowingList) {
@@ -551,7 +783,8 @@ public class LibraryApp {
 		return null;
 	}
 
-	// Returns the member's active (not returned) borrow record for this book, or null
+	// Returns the member's active (not returned) borrow record for this book, or
+	// null
 	private BorrowRecord findActiveRecord(Member member, Book book) {
 		for (BorrowRecord r : borrowingList) {
 			if (r.getBorrower().getId() == member.getId() && r.getBorrowedBook().getIsbn().equals(book.getIsbn())) {
@@ -619,169 +852,165 @@ public class LibraryApp {
 		}
 	}
 
-
 	// ===================== REPORT =====================
-	
+
 	// MENU
 	public void reportsMenu() {
-	    int choice;
-	    
-	    do {
-	        
-	    	System.out.println();
-	        System.out.println("===== Reports =====");
-	        System.out.println("[1] Overdue books");
-	        System.out.println("[2] Waiting list (all books)");
-	        System.out.println("[3] Waiting list for one book");
-	        System.out.println("[4] Currently borrowed books");
-	        System.out.println("[5] Member borrowing history");
-	        System.out.println("[6] Back to main menu");
+		int choice;
 
-	        choice = readInt("Enter your choice: ");
+		do {
 
-	        if (choice == 1) {
-	            System.out.println();
-	            System.out.println("===== Overdue Books =====");
-	            overdueReport();
-	        }
-	        
-	        else if (choice == 2) {
-	            System.out.println();
-	            System.out.println("===== Waiting List (All Books) =====");
-	            waitingListReport();
-	        } 
-	       
-	        else if (choice == 3) {
-	            System.out.print("Enter the ISBN: ");
-	            String isbn = scan.nextLine().trim();
-	            waitingListForBook(isbn);
-	        } 
-	        
-	        else if (choice == 4) {
-	            System.out.println();
-	            System.out.println("===== Currently Borrowed Books =====");
-	            borrowingsReport();
-	        } 
-	        
-	        else if (choice == 5) {
-	            int memberId = readInt("Enter the member ID: ");
-	            System.out.println();
-	            System.out.println("===== Borrowing History (Member " + memberId + ") =====");
-	            List<BorrowRecord> history = viewMemberHistory(memberId);
-	            if (history.isEmpty()) {
-	                System.out.println("No borrowing history for this member.");
-	            } else {
-	                for (BorrowRecord r : history) {
-	                    System.out.println(r);
-	                }
-	            }
-	        } 
-	        
-	        else if (choice != 6) {
-	            System.out.println("Invalid choice. Please enter a number from 1 to 6.");
-	        }
+			System.out.println();
+			System.out.println("===== Reports =====");
+			System.out.println("[1] Overdue books");
+			System.out.println("[2] Waiting list (all books)");
+			System.out.println("[3] Waiting list for one book");
+			System.out.println("[4] Currently borrowed books");
+			System.out.println("[5] Member borrowing history");
+			System.out.println("[6] Back to main menu");
 
-	    } while (choice != 6);
+			choice = readInt("Enter your choice: ");
+
+			if (choice == 1) {
+				System.out.println();
+				System.out.println("===== Overdue Books =====");
+				overdueReport();
+			}
+
+			else if (choice == 2) {
+				System.out.println();
+				System.out.println("===== Waiting List (All Books) =====");
+				waitingListReport();
+			}
+
+			else if (choice == 3) {
+				System.out.print("Enter the ISBN: ");
+				String isbn = scan.nextLine().trim();
+				waitingListForBook(isbn);
+			}
+
+			else if (choice == 4) {
+				System.out.println();
+				System.out.println("===== Currently Borrowed Books =====");
+				borrowingsReport();
+			}
+
+			else if (choice == 5) {
+				int memberId = readInt("Enter the member ID: ");
+				System.out.println();
+				System.out.println("===== Borrowing History (Member " + memberId + ") =====");
+				List<BorrowRecord> history = viewMemberHistory(memberId);
+				if (history.isEmpty()) {
+					System.out.println("No borrowing history for this member.");
+				} else {
+					for (BorrowRecord r : history) {
+						System.out.println(r);
+					}
+				}
+			}
+
+			else if (choice != 6) {
+				System.out.println("Invalid choice. Please enter a number from 1 to 6.");
+			}
+
+		} while (choice != 6);
 	}
-	
+
 	// view borrowings that are overdue
 	public void overdueReport() {
-	    boolean found = false;
-	    
-	    for (BorrowRecord r : borrowingList) {
-	        if (r.isOverdue()) {
-	            System.out.println(r + " - " + r.daysOverdue() + " days late, fine: " + r.fine());
-	            found = true;
-	        }
-	    }
-	    if (!found) {
-	        System.out.println("No overdue books.");
-	    }
+		boolean found = false;
+
+		for (BorrowRecord r : borrowingList) {
+			if (r.isOverdue()) {
+				System.out.println(r + " - " + r.daysOverdue() + " days late, fine: " + r.fine());
+				found = true;
+			}
+		}
+		if (!found) {
+			System.out.println("No overdue books.");
+		}
 	}
-	
+
 	// view all waiting entries
 	public void waitingListReport() {
-	    boolean found = false;
-	    
-	    for (Book b : libraryBooks) {
-	        
-	    	// a PriorityQueue does not print in order, so copy it and sort the copy
-	        ArrayList<WaitingEntry> line = new ArrayList<>(b.getWaitingList());
-	        Collections.sort(line);
-	        
-	        for (WaitingEntry e : line) {
-	            System.out.println(e);
-	            found = true;
-	        }
-	    }
-	    
-	    if (!found) {
-	        System.out.println("The waiting list is empty.");
-	    }
+		boolean found = false;
+
+		for (Book b : libraryBooks) {
+
+			// a PriorityQueue does not print in order, so copy it and sort the copy
+			ArrayList<WaitingEntry> line = new ArrayList<>(b.getWaitingList());
+			Collections.sort(line);
+
+			for (WaitingEntry e : line) {
+				System.out.println(e);
+				found = true;
+			}
+		}
+
+		if (!found) {
+			System.out.println("The waiting list is empty.");
+		}
 	}
-	
+
 	// View waiting entries for a specific book
 	public void waitingListForBook(String isbn) {
-	   
-		Book found = null;
-	    
-	    for (Book b : libraryBooks) {
-	        if (b.getIsbn().equals(isbn)) {
-	            found = b;
-	            break;
-	        }
-	    }
 
-	    if (found == null) {
-	        System.out.println("No book found with ISBN: " + isbn);
-	    } 
-	    else {
-	        System.out.println("===== Waiting list for " + found.getTitle() + " =====");
-	        ArrayList<WaitingEntry> line = new ArrayList<>(found.getWaitingList());
-	        Collections.sort(line);
-	        if (line.isEmpty()) {
-	            System.out.println("Nobody is waiting for this book.");
-	        } 
-	        else {
-	            for (WaitingEntry e : line) {
-	                System.out.println(e);
-	            }
-	        }
-	    }
+		Book found = null;
+
+		for (Book b : libraryBooks) {
+			if (b.getIsbn().equals(isbn)) {
+				found = b;
+				break;
+			}
+		}
+
+		if (found == null) {
+			System.out.println("No book found with ISBN: " + isbn);
+		} else {
+			System.out.println("===== Waiting list for " + found.getTitle() + " =====");
+			ArrayList<WaitingEntry> line = new ArrayList<>(found.getWaitingList());
+			Collections.sort(line);
+			if (line.isEmpty()) {
+				System.out.println("Nobody is waiting for this book.");
+			} else {
+				for (WaitingEntry e : line) {
+					System.out.println(e);
+				}
+			}
+		}
 	}
 
 	// currently borrowed books
 	public void borrowingsReport() {
-	    
+
 		if (borrowingList.isEmpty()) {
-	        System.out.println("No books are currently borrowed.");
-	    } else {
-	        for (BorrowRecord r : borrowingList) {
-	            System.out.println(r);
-	        }
-	    }
+			System.out.println("No books are currently borrowed.");
+		} else {
+			for (BorrowRecord r : borrowingList) {
+				System.out.println(r);
+			}
+		}
 	}
 
 	// view the borrowing history of a member (current and past)
 	public List<BorrowRecord> viewMemberHistory(int memberId) {
-	    List<BorrowRecord> history = new ArrayList<>();
-	    
-	    // current borrowings first
-	    for (BorrowRecord r : borrowingList) {
-	        if (r.getBorrower().getId() == memberId) {
-	            history.add(r);
-	        }
-	    }
-	    
-	    // then returned books, most recent first
-	    for (BorrowRecord r : borrowHistory) {
-	        if (r.getBorrower().getId() == memberId) {
-	            history.add(r);
-	        }
+		List<BorrowRecord> history = new ArrayList<>();
+
+		// current borrowings first
+		for (BorrowRecord r : borrowingList) {
+			if (r.getBorrower().getId() == memberId) {
+				history.add(r);
+			}
 		}
-	    
+
+		// then returned books, most recent first
+		for (BorrowRecord r : borrowHistory) {
+			if (r.getBorrower().getId() == memberId) {
+				history.add(r);
+			}
+		}
+
 		return history;
 	}
-
 
 }
