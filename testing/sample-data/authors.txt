@@ -1,0 +1,4 @@
+1|طه حسين|مصر
+2|نجيب محفوظ|مصر
+3|George Orwell|UK
+4|Frank Herbert|USA

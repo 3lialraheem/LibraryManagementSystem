@@ -665,8 +665,9 @@ public class LibraryApp {
 				// if no copy was free, offer to join the waiting list (idea from Ahmed Quadir)
 				Member member = findMember(memberId);
 				Book book = findBook(isbn);
-				if (!lent && member != null && book != null && !book.isAvailable() && member.canBorrow()
-						&& findActiveRecord(member, book) == null) {
+				if (!lent && member != null && book != null
+						&& (!book.isAvailable() || !book.getWaitingList().isEmpty()) && member.canBorrow()
+						&& findActiveRecord(member, book) == null && findWaitingEntry(member, book) == null) {
 					System.out.print("Join the waiting list for this book? (y/n): ");
 					if (scan.nextLine().trim().equalsIgnoreCase("y")) {
 						addWaitingList(memberId, isbn);
@@ -718,15 +719,23 @@ public class LibraryApp {
 			return false;
 		}
 
-		// Only the first person in line can take the book
-		PriorityQueue<WaitingEntry> queue = book.getWaitingList();
-		WaitingEntry first = queue.peek();
-		if (first != null) {
-			if (first.getMember().getId() != member.getId()) {
-				System.out.println("Other members are waiting for this book. Please join the waiting list.");
+		// Members who are waiting and able to borrow now come first.
+		// Waiting members who cannot borrow right now (limit reached or
+		// subscription ended) do not block anyone.
+		WaitingEntry myEntry = findWaitingEntry(member, book);
+		for (WaitingEntry e : book.getWaitingList()) {
+			Member other = e.getMember();
+			boolean aheadOfMe = (myEntry == null) || (e.compareTo(myEntry) < 0);
+			if (other.getId() != member.getId() && aheadOfMe && other.canBorrow()
+					&& findActiveRecord(other, book) == null) {
+				System.out.println("Other members are ahead in the waiting list for this book.");
 				return false;
 			}
-			queue.poll(); // this member was first in line, so remove their entry
+		}
+
+		// this member is getting the book, so take them off the waiting list
+		if (myEntry != null) {
+			book.getWaitingList().remove(myEntry);
 		}
 
 		createBorrowing(member, book);
@@ -775,6 +784,14 @@ public class LibraryApp {
 		}
 
 		serveNextWaiting(book);
+
+		// Returning a book frees a place for this member, so a waiting member who
+		// was skipped earlier may now be able to get another book that is on the shelf
+		for (Book b : libraryBooks) {
+			if (b != book && b.isAvailable() && !b.getWaitingList().isEmpty()) {
+				serveNext(b, false);
+			}
+		}
 	}
 
 	// Joins the waiting list for a book that has no copies left
@@ -790,7 +807,7 @@ public class LibraryApp {
 			return;
 		}
 
-		if (book.isAvailable()) {
+		if (book.isAvailable() && book.getWaitingList().isEmpty()) {
 			System.out.println("The book has copies available. Borrow it instead.");
 			return;
 		}
@@ -870,7 +887,13 @@ public class LibraryApp {
 	// Members who cannot borrow are skipped and keep their place in the queue.
 	// Members who already have the book are removed from the queue
 	public void serveNextWaiting(Book book) {
-		if (!book.isAvailable()) {
+		serveNext(book, true);
+	}
+
+	// Does the work for serveNextWaiting. If report is true, it says so when
+	// people were waiting but none of them could take the book.
+	private void serveNext(Book book, boolean report) {
+		if (!book.isAvailable() || book.getWaitingList().isEmpty()) {
 			return;
 		}
 
@@ -897,7 +920,7 @@ public class LibraryApp {
 		// put back the members who could not borrow, so they keep their place
 		queue.addAll(skipped);
 
-		if (!served) {
+		if (!served && report) {
 			System.out.println("No waiting member could borrow \"" + book.getTitle() + "\" right now.");
 		}
 	}
