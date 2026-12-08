@@ -35,6 +35,11 @@ public class PremiumMember extends Member{
         return LocalDate.now().isBefore(subscriptionEnd);
     }
 	
+	@Override
+	public boolean canBorrow() {
+		return isSubActive() && super.canBorrow();
+	}
+	
 	public void renewSubscription(int months) {
         subscriptionEnd = subscriptionEnd.plusMonths(months);
     }
