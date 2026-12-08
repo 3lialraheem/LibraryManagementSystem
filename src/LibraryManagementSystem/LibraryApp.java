@@ -153,7 +153,92 @@ public class LibraryApp {
 	}
 
 	
-	// ===================== DATA MANAGMNET =====================
+	// ===================== DATA MANAGEMENT =====================
+	
+	public class Library {
+	    private List<Book> books = new ArrayList<>();
+	    private List<Author> authors = new ArrayList<>();
+	    private List<Member> members = new ArrayList<>();
+
+	    // Find one book by its ISBN, and returns null if not found
+	    private Book findBook(String isbn) {
+	        for (Book b : books) {
+	            if (b.getIsbn().equals(isbn)) {
+	                return b;
+	            }
+	        }
+	        return null;
+	    }
+
+	    // Finds one member by their ID and returns null if not found
+	    private Member findMember(int id) {
+	        for (Member m : members) {
+	            if (m.getId() == id) {
+	                return m;
+	            }
+	        }
+	        return null;
+	    }
+
+	    // Adds new book to the list
+	    public void addBook(Book book) {
+	        books.add(book);
+	    }
+
+	    // Change book's title, pages, and year, returns false if ISBN isn't found
+	    public boolean editBook(String isbn, String title, int pages, int year) {
+	        Book book = findBook(isbn);
+	        if (book == null) {
+	            return false;
+	        }
+	        book.updateTitle(title);
+	        book.updatePages(pages);
+	        book.updateYear(year);
+	        return true;
+	    }
+
+	    // Removes a book, returns false if ISBN isn't found
+	    public boolean deleteBook(String isbn) {
+	        Book book = findBook(isbn);
+	        if (book == null) {
+	            return false;
+	        }
+	        books.remove(book);
+	        return true;
+	    }
+
+	    // Adds a new author to the list
+	    public void addAuthor(Author author) {
+	        authors.add(author);
+	    }
+
+	    // Adds a new member to the list
+	    public void addMember(Member member) {
+	        members.add(member);
+	    }
+
+	    // Changes a member's phone and email and returns false if the ID isn't found
+	    public boolean editMember(int id, String phone, String email) {
+	        Member member = findMember(id);
+	        if (member == null) {
+	            return false;
+	        }
+	        member.updatePhone(phone);
+	        member.updateEmail(email);
+	        return true;
+	    }
+
+	    // condition removes member only if there are no books being borrowed
+	    public boolean deleteMember(int id) {
+	        Member member = findMember(id);
+	        if (member == null || member.getActiveBorrowings() > 0) {
+	            return false;
+	        }
+	        members.remove(member);
+	        return true;
+	    }
+	}
+	
 	
 	
 	
