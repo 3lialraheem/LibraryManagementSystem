@@ -64,7 +64,7 @@ public class LibraryApp {
 				break;
 
 			case 3:
-				System.out.println("Search: coming soon.");
+				searchMenu();
 				break;
 
 			case 4:
@@ -308,5 +308,116 @@ public class LibraryApp {
 		}
 	    
 		return history;
+	}
+		// Search methods and menu
+
+	public void searchMenu() {
+		int choice;
+
+		do {
+			System.out.println();
+			System.out.println("===== Search =====");
+			System.out.println("[1] Search books");
+			System.out.println("[2] Search authors");
+			System.out.println("[3] Search members");
+			System.out.println("[4] Back to main menu");
+
+			choice = readInt("Enter your choice: ");
+
+			if (choice == 1) {
+				searchBooks();
+			} else if (choice == 2) {
+				searchAuthors();
+			} else if (choice == 3) {
+				searchMember();
+			} else if (choice != 4) {
+				System.out.println("Invalid choice. Please enter a number from 1 to 4.");
+			}
+
+		} while (choice != 4);
+	}
+
+	// returns the book with this ISBN, or null if not found
+	public Book findBook(String isbn) {
+		for (Book b : libraryBooks) {
+			if (b.getIsbn().equalsIgnoreCase(isbn)) {
+				return b;
+			}
+		}
+		return null;
+	}
+
+	// search books by title keyword or exact ISBN
+	public void searchBooks() {
+		System.out.print("Enter a title keyword or ISBN: ");
+		String keyword = scan.nextLine().trim().toLowerCase();
+		boolean found = false;
+
+		for (Book b : libraryBooks) {
+			if (b.getTitle().toLowerCase().contains(keyword) || b.getIsbn().equalsIgnoreCase(keyword)) {
+				System.out.println(b);
+				found = true;
+			}
+		}
+
+		if (!found) {
+			System.out.println("No books found.");
+		}
+	}
+
+	// returns the author with this ID, or null if not found
+	public Author findAuthor(int authorId) {
+		for (Author a : authors) {
+			if (a.getId() == authorId) {
+				return a;
+			}
+		}
+		return null;
+	}
+
+	// search authors by name keyword or exact ID
+	public void searchAuthors() {
+		System.out.print("Enter a name keyword or author ID: ");
+		String keyword = scan.nextLine().trim().toLowerCase();
+		boolean found = false;
+
+		for (Author a : authors) {
+			if (a.getName().toLowerCase().contains(keyword) || String.valueOf(a.getId()).equals(keyword)) {
+				System.out.println(a);
+				found = true;
+			}
+		}
+
+		if (!found) {
+			System.out.println("No authors found.");
+		}
+	}
+
+	// returns the member with this ID, or null if not found
+	public Member findMember(int memberId) {
+		for (Member m : libraryMembers) {
+			if (m.getId() == memberId) {
+				return m;
+			}
+		}
+		return null;
+	}
+
+	// search members by name keyword or exact ID
+	public void searchMember() {
+		System.out.print("Enter a name keyword or member ID: ");
+		String keyword = scan.nextLine().trim().toLowerCase();
+		boolean found = false;
+
+		for (Member m : libraryMembers) {
+			if (m.getName().toLowerCase().contains(keyword) || String.valueOf(m.getId()).equals(keyword)) {
+				System.out.println(m);
+				found = true;
+			}
+		}
+
+		if (!found) {
+			System.out.println("No members found.");
+		}
 	}
 }
