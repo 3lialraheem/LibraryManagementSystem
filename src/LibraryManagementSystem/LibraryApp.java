@@ -43,7 +43,7 @@ public class LibraryApp {
 			System.out.println();
 			System.out.println("===== Library Management System =====");
 			System.out.println("[1] Help");
-			System.out.println("[2] Data management (add, edit and delete books, authors and members)");
+			System.out.println("[2] Data management (add, edit and delete books and members, add authors)");
 			System.out.println("[3] Search (books, authors, members)");
 			System.out.println("[4] Borrow and return");
 			System.out.println("[5] Reports (overdue books, member history, waiting list)");
@@ -89,7 +89,7 @@ public class LibraryApp {
 		System.out.println();
 		System.out.println("===== Help =====");
 		System.out.println("1 - Help: shows this explanation of the menu.");
-		System.out.println("2 - Data management: add, edit and delete books, authors and members.");
+		System.out.println("2 - Data management: add, edit and delete books and members, and add authors.");
 		System.out.println("3 - Search: find books, authors or members by keyword or ID.");
 		System.out.println("4 - Borrow and return: borrow a book, return it, or join a book's waiting list.");
 		System.out.println("5 - Reports: overdue books, a member's borrowing history and the waiting list.");
@@ -142,10 +142,17 @@ public class LibraryApp {
 		}
 	}
 
-	// Reads one line of text and removes the spaces at the end
+	// Reads one line of text. The "|" character is not allowed
+	// because the text files use it to separate the fields.
 	private String readLine(String prompt) {
-		System.out.print(prompt);
-		return scan.nextLine().trim();
+		while (true) {
+			System.out.print(prompt);
+			String line = scan.nextLine().trim();
+			if (!line.contains("|")) {
+				return line;
+			}
+			System.out.println("The character | is not allowed. Try again.");
+		}
 	}
 
 	// The next free author ID is one more than the biggest ID in use
@@ -159,12 +166,19 @@ public class LibraryApp {
 		return max + 1;
 	}
 
-	// The next free member ID is one more than the biggest ID in use
+	// The next free member ID is one more than the biggest ID in use.
+	// It also checks the borrowing history so the ID of a deleted member is never
+	// given to a new member.
 	private int nextMemberId() {
 		int max = 0;
 		for (Member m : libraryMembers) {
 			if (m.getId() > max) {
 				max = m.getId();
+			}
+		}
+		for (BorrowRecord r : borrowHistory) {
+			if (r.getBorrower().getId() > max) {
+				max = r.getBorrower().getId();
 			}
 		}
 		return max + 1;
@@ -253,8 +267,7 @@ public class LibraryApp {
 
 		} while (choice != 8);
 	}
-	
-	
+
 	public void addBook() {
 		String isbn = readLine("ISBN: ");
 		if (isbn.isEmpty()) {
@@ -316,12 +329,28 @@ public class LibraryApp {
 		int choice = readInt("Enter your choice: ");
 
 		if (choice == 1) {
-			book.updateTitle(readLine("New title: "));
-		} else if (choice == 2) {
-			book.updatePages(readInt("New number of pages: "));
-		} else if (choice == 3) {
+			String title = readLine("New title: ");
+			if (title.isEmpty()) {
+				System.out.println("The title cannot be empty. Book not changed.");
+				return;
+			}
+			book.updateTitle(title);
+		}
+
+		else if (choice == 2) {
+			int pages = readInt("New number of pages: ");
+			if (pages < 1) {
+				System.out.println("Pages must be at least 1. Book not changed.");
+				return;
+			}
+			book.updatePages(pages);
+		}
+
+		else if (choice == 3) {
 			book.updateYear(readInt("New year: "));
-		} else if (choice == 4) {
+		}
+
+		else if (choice == 4) {
 			showAuthors();
 			int authorId = readInt("New author ID: ");
 			Author author = findAuthor(authorId);
@@ -334,7 +363,9 @@ public class LibraryApp {
 				oldAuthor.removeBook(book);
 			}
 			book.setAuthor(author);
-		} else {
+		}
+
+		else {
 			System.out.println("Invalid choice. Book not changed.");
 			return;
 		}
@@ -422,7 +453,8 @@ public class LibraryApp {
 		}
 	}
 
-	// Changes the phone or email of one member
+	// Changes the phone or email of one member,
+	// or renews the subscription of a premium member
 	public void editMember() {
 		int id = readInt("Member ID to edit: ");
 		Member member = findMember(id);
@@ -433,13 +465,31 @@ public class LibraryApp {
 
 		System.out.println("[1] Phone");
 		System.out.println("[2] Email");
+		if (member instanceof PremiumMember) {
+			System.out.println("[3] Renew subscription");
+		}
 		int choice = readInt("Enter your choice: ");
 
 		if (choice == 1) {
 			member.updatePhone(readLine("New phone: "));
-		} else if (choice == 2) {
+		}
+
+		else if (choice == 2) {
 			member.updateEmail(readLine("New email: "));
-		} else {
+		}
+
+		else if (choice == 3 && member instanceof PremiumMember) {
+			int months = readInt("Months to add: ");
+			if (months < 1) {
+				System.out.println("Must be at least 1 month. Member not changed.");
+				return;
+			}
+			PremiumMember pm = (PremiumMember) member;
+			pm.renewSubscription(months);
+			System.out.println("New subscription end: " + pm.getSubscriptionEnd());
+		}
+
+		else {
 			System.out.println("Invalid choice. Member not changed.");
 			return;
 		}
