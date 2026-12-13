@@ -1,0 +1,5 @@
+Member|1|علي جواد|33331111|ali@example.com|2026-09-01
+PremiumMember|2|سارة أحمد|33332222|sara@example.com|2026-09-15|2027-09-15
+Member|3|Omar Khalid|33333333|omar@example.com|2026-10-01
+Member|4|Mona Saleh|33334444|mona@example.com|2026-10-10
+PremiumMember|5|Yusuf Ali|33335555|yusuf@example.com|2025-06-01|2026-06-01
